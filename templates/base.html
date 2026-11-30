@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#315c4d">
+    <title>{% block title %}Side A Books | Books for the love of music{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="icon" href="data:,">
+</head>
+<body>
+    <a class="skipLink" href="#mainContent">Skip to content</a>
+    <div class="announcement">For the listeners, the players &amp; the endlessly curious.</div>
+    <header class="siteHeader">
+        <a class="brand" href="{{ url_for('home') }}" aria-label="Side A Books home">
+            <span class="recordMark" aria-hidden="true"></span>
+            <span class="brandText"><span class="brandName">Side A Books<span class="brandDot">.</span></span><span class="brandTagline">A music lover's bookstore</span></span>
+        </a>
+        <form id="searchBoxForm" action="{{ url_for('search') }}" method="post" role="search">
+            <label class="visuallyHidden" for="searchBox">Search book titles</label>
+            <input id="searchBox" type="search" placeholder="Find your next music read…" name="search" value="{{ searchTerm|default('', true) }}">
+            <button type="submit" class="searchButton">Search <span aria-hidden="true">↗</span></button>
+        </form>
+        <nav class="headerNav" aria-label="Main navigation">
+            <a class="homeLink" href="{{ url_for('home') }}">Home</a>
+            <details class="dropdown">
+                <summary>Categories <span aria-hidden="true">⌄</span></summary>
+                <div class="dropdownContent">
+                    {% for category in categories %}
+                        <a href="{{ url_for('category', categoryId=category.categoryId) }}">{{ category.categoryName }}</a>
+                    {% endfor %}
+                </div>
+            </details>
+            <a class="navigationLink" href="{{ url_for('add_book') }}">Add Book <span aria-hidden="true">+</span></a>
+        </nav>
+    </header>
+    <main id="mainContent" tabindex="-1">{% block container %}{% endblock %}</main>
+    <footer class="siteFooter">
+        <div><a class="footerBrand" href="{{ url_for('home') }}">Side A Books.</a><p>Stay curious. Keep listening.</p></div>
+        <nav aria-label="Footer navigation">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('home') }}#categorySelections">Browse the shelves</a>
+            <a href="{{ url_for('add_book') }}">Add a book</a>
+        </nav>
+        <p class="footerNote">Biographies, practice &amp; the notes in between.</p>
+    </footer>
+</body>
+</html>

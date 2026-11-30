@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ status }} | Side A Books{% endblock %}
+{% block container %}
+<section class="errorPage">
+    <p class="eyebrow">Side A Books · {{ status }}</p>
+    <span class="emptyMark" aria-hidden="true">♪</span>
+    <h1>{{ 'A little off the record.' if status == 404 else 'A brief intermission.' }}</h1>
+    <p>{{ error }}</p>
+    <a class="primaryButton" href="{{ url_for('home') }}">Back to Home <span aria-hidden="true">↗</span></a>
+</section>
+{% endblock %}
