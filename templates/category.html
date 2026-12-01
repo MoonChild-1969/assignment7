@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}{{ selectedCategory.categoryName if selectedCategory else 'Search' }} | Side A Books{% endblock %}
+{% block container %}
+<div class="catalogLayout">
+    <nav id="catLeft" class="shelfNav" aria-label="Book categories">
+        <p class="eyebrow">The collections</p>
+        {% for cat in categories %}
+            <a class="{{ 'selectedCategory' if selectedCategory and selectedCategory.categoryId == cat.categoryId else 'notSelectedCategory' }}"
+               href="{{ url_for('category', categoryId=cat.categoryId, sort=sortBy) }}"
+               {% if selectedCategory and selectedCategory.categoryId == cat.categoryId %}aria-current="page"{% endif %}>{{ cat.categoryName }}<span aria-hidden="true">↗</span></a>
+        {% endfor %}
+        <div class="sidebarNote"><span aria-hidden="true">♪</span><p>Something to read.<br>Something to play.<br>Something to return to.</p></div>
+    </nav>
+    <section id="catRight" class="catalogContent">
+        <div class="catalogHeading pageHeading">
+            <div>
+                <p class="eyebrow">{{ 'A little discovery' if searchTerm is not none else 'Browse the shelves' }}</p>
+                {% if searchTerm is not none %}
+                    <h1>Search results</h1>
+                    {% if searchTerm %}<p>{{ books|length }} {{ 'book' if books|length == 1 else 'books' }} found for {{ 'author' if searchBy == 'author' else 'title' }} “{{ searchTerm }}”.</p>
+                    {% else %}<p>Enter {{ 'an author name' if searchBy == 'author' else 'a book title' }} or keyword in the search box above.</p>{% endif %}
+                {% else %}
+                    <h1>{{ selectedCategory.categoryName }}</h1>
+                    <p>{{ books|length }} {{ 'book' if books|length == 1 else 'books' }} on this shelf.</p>
+                {% endif %}
+            </div>
+            <form class="sortForm" action="{{ url_for('search') if searchTerm is not none else url_for('category') }}" method="{{ 'post' if searchTerm is not none else 'get' }}">
+                {% if searchTerm is not none %}<input type="hidden" name="search" value="{{ searchTerm }}"><input type="hidden" name="searchBy" value="{{ searchBy }}">
+                {% else %}<input type="hidden" name="categoryId" value="{{ selectedCategory.categoryId }}">{% endif %}
+                <label for="bookSort">Sort by</label>
+                <div class="sortControls"><select id="bookSort" name="sort">{% for value, option in sortOptions.items() %}<option value="{{ value }}" {% if sortBy == value %}selected{% endif %}>{{ option[0] }}</option>{% endfor %}</select><button type="submit">Apply sort</button></div>
+            </form>
+        </div>
+        <div class="bookGrid">
+            {% for book in books %}
+                <article class="book">
+                    <a class="bookCover" href="{{ url_for('book_detail', bookId=book.bookId, sort=sortBy) }}" aria-label="View {{ book.title }}"><img src="{{ image_url('images/books/' + book.image) }}" alt="Cover for {{ book.title }}" loading="lazy"></a>
+                    <div class="bookDetailBox">
+                        <h2 class="bookTitle"><a href="{{ url_for('book_detail', bookId=book.bookId, sort=sortBy) }}">{{ book.title }}</a></h2>
+                        <p class="bookAuthor">by {{ book.author }}</p>
+                        <p class="bookIsbn">ISBN {{ book.isbn }}</p>
+                        {% if book.readNow == 1 %}<span class="availabilityBadge">Read Now available</span>{% endif %}
+                        <div class="cardBottom"><p class="bookPrice">${{ '%.2f'|format(book.price) }}</p><a class="actionButton" href="{{ url_for('book_detail', bookId=book.bookId, sort=sortBy) }}">View details <span aria-hidden="true">↗</span></a></div>
+                    </div>
+                </article>
+            {% else %}
+                <div class="emptyState">
+                    <span class="emptyMark" aria-hidden="true">♪</span>
+                    {% if searchTerm %}<h2>No matches this time.</h2><p id="notFoundMessage">No results found for {{ 'author' if searchBy == 'author' else 'title' }} “{{ searchTerm }}”. Try another {{ 'author' if searchBy == 'author' else 'title' }} or browse a category.</p>
+                    {% elif searchTerm is none %}<h2>A little quiet on this shelf.</h2><p>There are no books in this category yet.</p>
+                    {% else %}<h2>What are you listening for?</h2><p>Search for {{ 'an author' if searchBy == 'author' else 'a title' }} to find your next music read.</p>{% endif %}
+                    <a href="{{ url_for('home') }}" class="textLink">Browse the shelves <span aria-hidden="true">↗</span></a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block container %}
+<div class="homePage">
+    <section class="homeHero" aria-labelledby="welcomeTitle">
+        <div class="heroCopy">
+            <p class="eyebrow"><span class="tinyRecord" aria-hidden="true"></span> Your next great discovery</p>
+            <h1 id="welcomeTitle">For the ones<br>who listen<br><em>closer.</em></h1>
+            <p class="heroDescription">The lives behind the records. The notes on the page. A little inspiration for whatever you play next.</p>
+            <a class="primaryButton" href="#categorySelections">Explore the shelves <span aria-hidden="true">↗</span></a>
+            <div class="heroFootnote"><span class="musicStaff" aria-hidden="true">♪</span><p>Good stories.<br>In very good company.</p></div>
+        </div>
+        <section class="shelvesPanel" aria-labelledby="shelvesTitle">
+            <div class="sectionHeading"><div><p class="eyebrow">Find your rhythm</p><h2 id="shelvesTitle">Browse the shelves</h2></div><span class="collectionLabel">{{ categories|length }} collections</span></div>
+            <div id="categorySelections">
+                {% for category in categories %}
+                    <a class="category" href="{{ url_for('category', categoryId=category.categoryId) }}">
+                        <div class="categoryImage"><img src="{{ image_url('images/categories/' + category.categoryImage) }}" alt=""><span class="shelfNumber" aria-hidden="true">0{{ loop.index }}</span></div>
+                        <div class="categoryCaption"><h3>{{ category.categoryName }}</h3><span aria-hidden="true">↗</span></div>
+                    </a>
+                {% else %}
+                    <p>The shelves are being stocked. Please check back soon.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </section>
+    <section class="storeNote" aria-label="About the collection"><span class="noteLabel">The Side A selection</span><p>From a musician's first chord to a lifelong listener's next favourite story.</p><span aria-hidden="true">✦</span></section>
+</div>
+{% endblock %}

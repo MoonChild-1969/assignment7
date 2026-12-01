@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Add Book | Side A Books{% endblock %}
+{% block container %}
+<section class="addBookForm">
+    <div class="formHeading"><p class="eyebrow">Grow the collection</p><h1>A new addition.</h1><p>Add another story, songbook or spark of inspiration to the shelves.</p></div>
+    <div class="formCard">
+        {% if errors %}
+            <div class="formErrors" role="alert"><p>Please correct the following fields. Your other entries have been kept.</p><ul>{% for field, message in errors.items() %}<li><a href="#{{ field }}">{{ message }}</a></li>{% endfor %}</ul></div>
+        {% endif %}
+        <form method="post" action="{{ url_for('add_book') }}">
+            <div class="formGrid">
+                <div class="formField wideField"><label for="title">Book title <span aria-hidden="true">*</span></label><input id="title" type="text" name="title" value="{{ values.title }}" placeholder="The title on the cover" required aria-invalid="{{ 'true' if 'title' in errors else 'false' }}"></div>
+                <div class="formField wideField"><label for="author">Author <span aria-hidden="true">*</span></label><input id="author" type="text" name="author" value="{{ values.author }}" placeholder="Author or contributor" required aria-invalid="{{ 'true' if 'author' in errors else 'false' }}"></div>
+                <div class="formField"><label for="isbn">ISBN <span aria-hidden="true">*</span></label><input id="isbn" type="text" name="isbn" value="{{ values.isbn }}" placeholder="ISBN-10 or ISBN-13" required aria-invalid="{{ 'true' if 'isbn' in errors else 'false' }}" aria-describedby="isbnHelp"><p id="isbnHelp" class="formHelp">Spaces and hyphens are welcome.</p></div>
+                <div class="formField"><label for="price">Price in USD <span aria-hidden="true">*</span></label><input id="price" type="number" min="0" step="0.01" name="price" value="{{ values.price }}" placeholder="0.00" required aria-invalid="{{ 'true' if 'price' in errors else 'false' }}"></div>
+                <div class="formField wideField"><label for="categoryId">Collection <span aria-hidden="true">*</span></label><select id="categoryId" name="categoryId" required aria-invalid="{{ 'true' if 'categoryId' in errors else 'false' }}"><option value="" disabled {% if not values.categoryId or 'categoryId' in errors %}selected{% endif %}>Choose a collection</option>{% for cat in categories %}<option value="{{ cat.categoryId }}" {% if values.categoryId == cat.categoryId|string and 'categoryId' not in errors %}selected{% endif %}>{{ cat.categoryName }}</option>{% endfor %}</select></div>
+                <div class="formField wideField"><label for="image">Cover image filename <span aria-hidden="true">*</span></label><input id="image" type="text" name="image" value="{{ values.image }}" placeholder="example.jpg" required aria-invalid="{{ 'true' if 'image' in errors else 'false' }}" aria-describedby="imageHelp"><p id="imageHelp" class="formHelp">Use a JPG, PNG, GIF or WebP filename. Place the file in <code>static/images/books/</code>. A placeholder appears until it is added.</p></div>
+            </div>
+            <div class="formActions"><button type="submit" class="primaryButton">Add to the shelves <span aria-hidden="true">+</span></button><a href="{{ url_for('home') }}">Cancel</a><span class="requiredNote">All fields are required.</span></div>
+        </form>
+    </div>
+</section>
+{% endblock %}
